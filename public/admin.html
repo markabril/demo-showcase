@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase admin</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/admin.js"></script>
+</head>
+<body class="admin">
+<header class="bar">
+  <h1>Showcase admin</h1>
+  <label class="master">
+    <input id="online" type="checkbox" role="switch" disabled>
+    <span><strong id="online-label">Loading…</strong><small id="online-help"></small></span>
+  </label>
+  <a href="/" target="_blank" rel="noopener">View showcase</a>
+  <button id="sign-out" class="plain" type="button">Sign out</button>
+</header>
+
+<main class="desk">
+  <section class="shelf" aria-label="All demos">
+    <label class="button primary pick add">
+      Add HTML files
+      <small>Choose them, or drop them anywhere</small>
+      <input id="files" type="file" accept=".html,.htm,text/html" multiple>
+    </label>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <section class="bench" aria-label="Selected demo">
+    <button id="back" class="plain" type="button">Back to all demos</button>
+    <p id="empty" class="empty" hidden>No demos yet.<small>Add an HTML file to start. It stays off until you switch it on.</small></p>
+    <div id="detail" hidden>
+      <div id="stage"></div>
+      <div class="under">
+        <div class="fields">
+          <label>Title<input id="title" type="text" maxlength="120" required></label>
+          <label>Description<textarea id="description" rows="2" maxlength="300"></textarea></label>
+        </div>
+        <div class="tools">
+          <a id="open" class="button" target="_blank" rel="noopener">Open page</a>
+          <label class="button pick">Replace file<input id="replace" type="file" accept=".html,.htm,text/html"></label>
+          <button id="up" type="button">Move up</button>
+          <button id="down" type="button">Move down</button>
+          <button id="delete" class="danger" type="button">Delete demo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<p id="status" class="toast" role="status" hidden></p>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p>This removes the page file from the server. It cannot be undone.</p>
+    <div>
+      <button value="cancel" autofocus>Keep demo</button>
+      <button value="delete" class="danger">Delete demo</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

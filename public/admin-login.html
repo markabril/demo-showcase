@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Showcase admin</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script type="module" src="/assets/login.js"></script>
+</head>
+<body class="door">
+<main>
+  <div class="door-form">
+    <h1>Showcase admin</h1>
+    <p>Sign in to add demos and switch them on or off.</p>
+    <form id="form">
+      <label for="password">Admin password</label>
+      <div class="secret">
+        <input id="password" type="password" autocomplete="current-password" aria-describedby="error" required autofocus>
+        <button id="reveal" type="button" aria-label="Show password">Show</button>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <a href="/">Go to the showcase</a>
+  </div>
+  <div class="lever" aria-hidden="true"><span></span></div>
+</main>
+</body>
+</html>

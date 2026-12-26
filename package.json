@@ -1,0 +1,15 @@
+{
+  "name": "demo-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private showcase for standalone HTML landing pages, built for a Raspberry Pi",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test test/app.test.mjs",
+    "password:admin": "node scripts/set-password.mjs admin",
+    "password:visitor": "node scripts/set-password.mjs visitor"
+  }
+}
