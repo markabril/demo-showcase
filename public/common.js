@@ -19,6 +19,9 @@ export async function api(method, url, body) {
   return data;
 }
 
+// The first set of data arrives inside the page. It is null when the server has something to explain.
+export const pageData = () => JSON.parse(document.getElementById('data').textContent);
+
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -40,7 +43,7 @@ const resizer = new ResizeObserver((entries) => {
 export function preview(demo) {
   const frame = el('iframe', {
     loading: 'lazy',
-    src: `/d/${demo.id}`,
+    src: `/d/${demo.id}?v=${demo.v}`,
     title: `Preview of ${demo.title}`,
     tabIndex: -1,
     scrolling: 'no',

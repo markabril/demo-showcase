@@ -1,4 +1,4 @@
-import { api, el, preview, signOut } from './common.js';
+import { api, el, pageData, preview, signOut } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 const MAX_HTML = 10 * 1024 * 1024;
@@ -122,8 +122,8 @@ function showList() {
 }
 $('back').addEventListener('click', showList);
 
-async function load() {
-  state = await api('GET', '/api/admin/state');
+async function load(data) {
+  state = data ?? (await api('GET', '/api/admin/state'));
   if (!current()) selected = state.demos[0]?.id || '';
   drawList();
   select(selected);
@@ -242,4 +242,4 @@ $('online').addEventListener('change', async () => {
 
 $('sign-out').addEventListener('click', () => attempt(() => signOut('admin')));
 
-attempt(load);
+attempt(() => load(pageData()));

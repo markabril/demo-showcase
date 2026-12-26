@@ -2,7 +2,7 @@
   font-family: "Public Sans";
   font-weight: 100 900;
   font-display: swap;
-  src: url("/assets/public-sans.woff2") format("woff2");
+  src: url("public-sans.woff2") format("woff2");
 }
 
 /* Neutral on purpose: the demos bring the colour. */

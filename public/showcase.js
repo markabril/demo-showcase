@@ -1,4 +1,4 @@
-import { api, el, preview, signOut } from './common.js';
+import { api, el, pageData, preview, signOut } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 const say = (text) => {
@@ -25,7 +25,7 @@ function followScroll(works, links) {
 }
 
 try {
-  const { online, admin, demos } = await api('GET', '/api/showcase');
+  const { online, admin, demos } = pageData() ?? (await api('GET', '/api/showcase'));
   // Admins sign out from the dashboard; here the button would only end a visitor session.
   $('sign-out').hidden = admin;
   if (!online) say('The showcase is offline. Only you can see this page, because you are signed in as admin.');

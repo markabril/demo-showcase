@@ -110,6 +110,56 @@ test('demos are sandboxed and served whole', async () => {
   }
 });
 
+test('demos are compressed once, and an unchanged demo is not sent again', async () => {
+  const admin = await session('admin');
+  const demo = await upload(admin, HTML.replace('Hi', 'Hi '.repeat(5000)));
+  const plain = await call('GET', `/d/${demo.id}`, { cookie: admin, headers: { 'accept-encoding': 'identity' } });
+  const packed = await call('GET', `/d/${demo.id}`, { cookie: admin, headers: { 'accept-encoding': 'gzip, br' } });
+  assert.equal(plain.headers.get('content-encoding'), null);
+  assert.equal(packed.headers.get('content-encoding'), 'gzip');
+  assert.ok(Number(packed.headers.get('content-length')) < Number(plain.headers.get('content-length')) / 5);
+  assert.equal(await packed.text(), await plain.text());
+  const etag = packed.headers.get('etag');
+  for (const tag of [etag, etag.replace('W/', ''), `"x", ${etag}`]) {
+    assert.equal((await call('GET', `/d/${demo.id}`, { cookie: admin, headers: { 'if-none-match': tag } })).status, 304);
+  }
+  await call('DELETE', `/api/admin/demos/${demo.id}`, { cookie: admin });
+  assert.deepEqual(await fs.readdir(path.join(dir, 'packed')), []);
+});
+
+test('only addresses with the right version may be kept by the browser', async () => {
+  const admin = await session('admin');
+  const demo = await upload(admin, '<title></script><script>alert(1)</title><p>__DATA__</p>');
+  const html = await (await call('GET', '/admin', { cookie: admin })).text();
+  const cacheOf = async (url, cookie) => (await call('GET', url, { cookie })).headers.get('cache-control');
+  const css = /href="(\/assets\/[0-9a-f]{10}\/style\.css)"/.exec(html)[1];
+  assert.match(await cacheOf(css), /immutable/);
+  assert.equal(await cacheOf('/assets/style.css'), 'no-store');
+  assert.equal(await cacheOf('/assets/0000000000/style.css'), 'no-store');
+
+  const data = JSON.parse(/<script id="data"[^>]*>(.*?)<\/script>/.exec(html)[1]);
+  assert.equal(data.demos[0].title, demo.title);
+  const { v } = data.demos[0];
+  assert.match(await cacheOf(`/d/${demo.id}?v=${v}`, admin), /private, max-age/);
+  assert.equal(await cacheOf(`/d/${demo.id}?v=old`, admin), 'private, no-cache');
+  assert.equal(await cacheOf(`/d/${demo.id}`, admin), 'private, no-cache');
+  assert.equal((await call('GET', `/d/${demo.id}?v=${v}`)).status, 302);
+  assert.equal((await call('GET', `/d/${demo.id}?v=${v}`, { cookie: await session('visitor') })).status, 404);
+});
+
+test('pages carry no demo details for people who may not see them', async () => {
+  const admin = await session('admin');
+  const visitor = await session('visitor');
+  await upload(admin, '<title>Secret draft</title><p>x</p>');
+  const body = async (url, cookie) => (await call('GET', url, { cookie })).text();
+  for (const [url, cookie] of [['/'], ['/admin'], ['/', visitor], ['/admin', visitor]]) {
+    assert.doesNotMatch(await body(url, cookie), /Secret draft/);
+  }
+  assert.match(await body('/admin', admin), /Secret draft/);
+  await call('PUT', '/api/admin/online', { cookie: admin, body: { online: false } });
+  assert.match(await body('/', visitor), /<script id="data"[^>]*>null</);
+});
+
 test('changes from another origin, or a sandboxed demo, are refused', async () => {
   const cookie = await session('admin');
   for (const origin of ['null', 'https://evil.example']) {
